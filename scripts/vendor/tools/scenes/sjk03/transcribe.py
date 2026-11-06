@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""성제관03 — 녹음 받아쓰기(large-v3, 어절 시각). tools/transcribe_words.py 와 같은 설정.
+"""녹음 받아쓰기(large-v3, 어절 시각). tools/transcribe_words.py 와 같은 설정.
 
 10-30 제작 PC 에서 Windows 앱 제어 정책이 PyAV(av) DLL 을 막아 faster_whisper 를 import 할 수 없게 됐다.
 av 는 파일 디코딩에만 쓰이므로 빈 모듈로 막아 두고, 소리는 soundfile 로 읽어 numpy 배열로 넘긴다(16kHz 모노 wav 전용).

@@ -4,7 +4,7 @@ r"""자막 타이밍 검수 — 자막 글을 소리에 강제 정렬(MMS_FA, ko
     python tools/auto/sub_timing.py <captions.json|edit.json> <소리16k.wav> <출력.json>
 
 captions.json = {"captions":[{t0,t1,text},…]} 또는 read_lecture_edit 결과(edit.json, C1 트랙).
-whisper 단어 시각은 0.2초가량 이르게 찍혀(10-13 파트너센터 실측: 자막−whisper 중앙값 +0.215초, 강제 정렬 대비 −0.05초)
+whisper 단어 시각은 0.2초가량 이르게 찍혀(실측: 자막−whisper 중앙값 +0.215초, 강제 정렬 대비 −0.05초)
 기준으로 쓰지 않는다.
 
 판정(줄마다)
@@ -13,6 +13,7 @@ whisper 단어 시각은 0.2초가량 이르게 찍혀(10-13 파트너센터 실
 - 점수: 정렬 점수 평균 < 0.3 → «글 확인»(자막 글과 들린 말이 다를 수 있다 — 맞춤법·빠진 말 후보)
 """
 import json
+import os
 import sys
 
 import soundfile as sf
@@ -20,7 +21,7 @@ import soundfile as sf
 sys.path.insert(0, ".")
 from tools.auto.ko_align import Aligner  # noqa: E402
 
-CHUNK = 25.0
+CHUNK = float(os.environ.get("SUB_CHUNK", 25.0))   # 묶음 길이(초). 시각을 새로 잡을 때는 짧게 — 묶음 안 밀림이 준다
 
 
 def load_caps(p):
