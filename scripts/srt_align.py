@@ -119,7 +119,7 @@ def read_srt(p):
 
 def write_srt(p, caps):
     body = "\n".join(f"{i}\n{ts(c['t0'])} --> {ts(c['t1'])}\n{c['text']}\n" for i, c in enumerate(caps, 1))
-    Path(p).write_text(body, encoding="utf-8", newline="\n")
+    Path(p).write_text(body, encoding="utf-8-sig", newline="\r\n")   # 프리미어: BOM 이 없으면 한글이 깨지는 판이 있다
 
 
 def run(*a):

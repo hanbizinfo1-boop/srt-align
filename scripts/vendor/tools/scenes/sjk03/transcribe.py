@@ -3,7 +3,7 @@
 
 10-30 제작 PC 에서 Windows 앱 제어 정책이 PyAV(av) DLL 을 막아 faster_whisper 를 import 할 수 없게 됐다.
 av 는 파일 디코딩에만 쓰이므로 빈 모듈로 막아 두고, 소리는 soundfile 로 읽어 numpy 배열로 넘긴다(16kHz 모노 wav 전용).
-    py -3.11 tools/scenes/sjk03/transcribe.py <16k.wav> <출력 words.json> [--clip t0 t1]   (--clip: 그 조각만, 시각은 원래 시각)
+    py -3.11 tools/scenes/sjk03/transcribe.py <16k.wav> <출력 words.json> [--clip t0 t1] [--prompt "용어 · 고유명사"]   (--clip: 그 조각만, 시각은 원래 시각)
 """
 import json
 import sys
@@ -22,6 +22,7 @@ PROMPT = "어, 음, 그, 저, 그니까, 자, 이제, 어… 그 그러니까 �
 
 def main():
     wav, out = Path(sys.argv[1]), Path(sys.argv[2])
+    prompt = sys.argv[sys.argv.index("--prompt") + 1] if "--prompt" in sys.argv else PROMPT
     x, sr = sf.read(str(wav), dtype="float32")
     assert sr == 16000 and x.ndim == 1, "16kHz 모노 wav 만"
     off = 0.0
@@ -32,7 +33,7 @@ def main():
     model = WhisperModel("large-v3", device="cuda", compute_type="int8_float16")
     segs, info = model.transcribe(
         x, language="ko", word_timestamps=True, vad_filter=True,
-        condition_on_previous_text=False, initial_prompt=PROMPT, beam_size=5)
+        condition_on_previous_text=False, initial_prompt=prompt, beam_size=5)
     rows = []
     for s in segs:
         rows.append({"t0": round(s.start + off, 3), "t1": round(s.end + off, 3), "text": s.text.strip(),

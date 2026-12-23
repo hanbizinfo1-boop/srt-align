@@ -5,7 +5,7 @@ Whisper 는 말더듬·반복을 매끄럽게 지우는 경향이 있다. 그래
   · 이전 문맥 이어받기를 끈다 (앞 문장을 따라 지어내는 것을 막는다)
 그래도 지워진 것은 `disfluency_scan.py` 가 «소리는 있는데 글자가 없는 구간» 으로 따로 잡는다.
 
-    python transcribe_words.py <16k.wav> <출력 words.json>
+    python transcribe_words.py <16k.wav> <출력 words.json> [--prompt "용어 · 고유명사"]
 
 모델·설정은 ADR 0007 과 같다: large-v3 · int8_float16.
 """
@@ -22,10 +22,11 @@ PROMPT = "어, 음, 그, 저, 그니까, 자, 이제, 어… 그 그러니까 �
 
 def main():
     wav, out = Path(sys.argv[1]), Path(sys.argv[2])
+    prompt = sys.argv[sys.argv.index("--prompt") + 1] if "--prompt" in sys.argv else PROMPT
     model = WhisperModel("large-v3", device="cuda", compute_type="int8_float16")
     segs, info = model.transcribe(
         str(wav), language="ko", word_timestamps=True, vad_filter=True,
-        condition_on_previous_text=False, initial_prompt=PROMPT, beam_size=5)
+        condition_on_previous_text=False, initial_prompt=prompt, beam_size=5)
     rows = []
     for s in segs:
         rows.append({"t0": round(s.start, 3), "t1": round(s.end, 3), "text": s.text.strip(),
